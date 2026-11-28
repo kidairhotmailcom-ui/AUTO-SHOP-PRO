@@ -1593,6 +1593,9 @@ const jarvisSummaryLimiter = rateLimit({
  limit: 20,
  standardHeaders: 'draft-7',
  legacyHeaders: false,
+ // Authenticated JARVIS requests already pass the integration-token middleware above.
+ // Keep the 20/5m limit for all other callers, but avoid double-limiting trusted reads.
+ skip: req => isTrustedJarvisSummaryRequest(req, process.env),
  handler(req, res) {
   const retryAfterSeconds = Math.max(1, Number(res.getHeader('RateLimit-Reset') || 300));
   res.set('Retry-After', String(retryAfterSeconds));

@@ -42,6 +42,21 @@ test('fallback describes only verified store capabilities', () => {
 });
 
 
+test('technical fallback explains the verified merchant menu creation flow', () => {
+  const answer = publicAssistantFallback('ฉันต้องการเพิ่มเมนูอาหาร 5 รายการ ตั้งราคา และรับออเดอร์');
+  assert.match(answer, /แท็บ “เมนู\/สินค้า”/);
+  assert.match(answer, /ชื่ออาหาร/);
+  assert.match(answer, /ราคา/);
+  assert.match(answer, /“บันทึก”/);
+  assert.doesNotMatch(answer, /ไม่สามารถเพิ่มเมนู/);
+});
+
+test('assistant prompt includes verified menu creation steps', () => {
+  const messages = buildPublicAssistantMessages([], 'เพิ่มเมนูอาหาร');
+  assert.match(messages[0].content, /แท็บ “เมนู\/สินค้า”/);
+  assert.match(messages[0].content, /กด “บันทึก”/);
+});
+
 test('assistant system prompt requires feminine Thai wording only', () => {
   const messages = buildPublicAssistantMessages([], 'สวัสดี');
   assert.match(messages[0].content, /ผู้หญิงวัยรุ่น/);

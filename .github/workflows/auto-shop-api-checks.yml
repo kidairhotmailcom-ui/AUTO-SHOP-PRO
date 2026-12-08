@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'server.js'
+      - 'public-assistant.js'
+      - 'tests/**'
       - 'index.html'
       - 'package.json'
       - '.github/workflows/auto-shop-api-checks.yml'
@@ -26,6 +28,12 @@ jobs:
           node-version: '22'
       - name: Check server syntax
         run: node --check server.js
+
+      - name: Check public assistant syntax
+        run: node --check public-assistant.js
+
+      - name: Run regression tests
+        run: npm test
 
       - name: Check customer page scripts and AI widget
         run: |

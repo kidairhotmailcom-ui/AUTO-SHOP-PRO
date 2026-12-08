@@ -116,7 +116,10 @@ function buildPublicAssistantMessages(history, message, departments = classifyPu
 
 function publicAssistantFallback(message, departments = classifyPublicAssistantDepartments(message)) {
   const q = String(message || '').toLowerCase();
-  if (departments.includes('marketing')) {\n    return 'ฝ่ายการตลาดช่วยวางแผนโปรโมตร้าน เขียนโพสต์และข้อความตอบลูกค้า ออกแบบแนวทางดูแลลูกค้าเก่า และเก็บความคิดเห็นเพื่อพัฒนาบริการให้น่าประทับใจได้ค่ะ อยากให้ช่วยเรื่องไหนเป็นพิเศษคะ';\n  }\n  if (departments.includes('finance') && /สลิป|โอน|ชำระ|จ่ายเงิน|ยอดเงิน|คืนเงิน|ใบเสร็จ/.test(q)) {
+  if (departments.includes('marketing')) {
+    return 'ฝ่ายการตลาดช่วยวางแผนโปรโมตร้าน เขียนโพสต์และข้อความตอบลูกค้า ออกแบบแนวทางดูแลลูกค้าเก่า และเก็บความคิดเห็นเพื่อพัฒนาบริการให้น่าประทับใจได้ค่ะ อยากให้ช่วยเรื่องไหนเป็นพิเศษคะ';
+  }
+  if (departments.includes('finance') && /สลิป|โอน|ชำระ|จ่ายเงิน|ยอดเงิน|คืนเงิน|ใบเสร็จ/.test(q)) {
     return 'เรื่องการตรวจสอบยอดชำระหรือรายการเงินจริง ต้องให้ทีมงานตรวจสอบจากข้อมูลธุรกรรมก่อนค่ะ กรุณาอย่าส่งรหัสผ่าน OTP หรือข้อมูลบัตรในแชตนี้นะคะ';
   }
   if (departments.includes('finance') && /ทดลอง|ฟรี|ค่าใช้จ่าย|ราคา|เสียเงิน|ค่าบริการ|ต่ออายุ|แพ็กเกจ|แพคเกจ/.test(q)) {

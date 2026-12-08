@@ -13,7 +13,7 @@ const crypto = require('crypto');
 
 const { createClient } = require('@supabase/supabase-js');
 const nodemailer = require('nodemailer');
-const { buildPublicAssistantMessages, publicAssistantFallback } = require('./public-assistant');
+const { buildPublicAssistantMessages, publicAssistantFallback, normalizeFeminineThaiAnswer } = require('./public-assistant');
 
 // ==========================================
 // 1. ENVIRONMENT CONFIGURATION
@@ -1832,7 +1832,7 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
     return res.json({
       ok: true,
       mode: 'ai',
-      answer: answer.trim().slice(0, 2200)
+      answer: normalizeFeminineThaiAnswer(answer).slice(0, 2200)
     });
   } catch (error) {
     console.error('[PUBLIC ASSISTANT] Request failed:', error.name || error.message);

@@ -645,7 +645,7 @@ async function enterOwner() {
   SHOP = shop;
   LIC = lic;
   $('o-shop').textContent = shop.shop_name; $('o-code').textContent = shop.shop_code;
-  $('o-exp').textContent = lic ? new Date(lic.expires_at).toLocaleDateString('th-TH') + (lic.status !== 'active' ? ' (ถูกระงับ)' : '') : '-';
+  $('o-exp').textContent = lic ? (lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('th-TH') : 'ไม่มีกำหนด') + (lic.status !== 'active' ? ' (ถูกระงับ)' : '') : '-';
   showPage('page-owner');
   await ownerTab('dashboard');
   setTimer(() => { if ($('page-owner').classList.contains('active') && !$('tab-orders').classList.contains('hidden')) loadOrders().then(renderOrders); }, 15000);
@@ -1112,8 +1112,8 @@ async function saveShopSettings() {
   SHOP = data; $('o-shop').textContent = data.shop_name; alert('✅ บันทึกแล้ว');
 }
 async function changeOwnerPass() {
-  const p = prompt('ป้อนรหัสผ่านใหม่ (อย่างน้อย 6 ตัว):'); if (p === null) return;
-  if (p.length < 6) return alert('⚠️ รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
+  const p = prompt('ป้อนรหัสผ่านใหม่ (อย่างน้อย 10 ตัว):'); if (p === null) return;
+  if (p.length < 10) return alert('⚠️ รหัสผ่านต้องมีอย่างน้อย 10 ตัวอักษร');
   if (p !== prompt('ยืนยันรหัสผ่านใหม่อีกครั้ง:')) return alert('⚠️ รหัสผ่านไม่ตรงกัน');
   const { error } = await db.auth.updateUser({ password: p });
   alert(error ? '❌ ไม่สำเร็จ: ' + error.message : '✅ เปลี่ยนรหัสผ่านสำเร็จ');

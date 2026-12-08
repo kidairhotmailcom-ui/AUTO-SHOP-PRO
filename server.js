@@ -13,6 +13,7 @@ const crypto = require('crypto');
 
 const { createClient } = require('@supabase/supabase-js');
 const nodemailer = require('nodemailer');
+const { buildPublicAssistantMessages, publicAssistantFallback } = require('./public-assistant');
 
 // ==========================================
 // 1. ENVIRONMENT CONFIGURATION
@@ -1751,6 +1752,96 @@ app.delete(
     }
   }
 );
+
+
+// ==========================================
+// PUBLIC CUSTOMER ASSISTANT (NO SHOP DATA ACCESS)
+// ==========================================
+
+const publicAssistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 12,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'ส่งคำถามบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' }
+});
+
+app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
+  const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
+  const history = Array.isArray(req.body.history) ? req.body.history : [];
+
+  if (!message || message.length > 500) {
+    return res.status(400).json({
+      ok: false,
+      error: 'กรุณาพิมพ์คำถามไม่เกิน 500 ตัวอักษร'
+    });
+  }
+
+  const apiKey = String(process.env.GROQ_API_KEY || '').trim();
+  const model = String(process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
+
+  if (!apiKey) {
+    return res.json({
+      ok: true,
+      mode: 'guide',
+      answer: publicAssistantFallback(message)
+    });
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 18000);
+    let response;
+    try {
+      response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.25,
+          max_tokens: 350,
+          messages: buildPublicAssistantMessages(history, message)
+        }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+      const status = response.status;
+      console.error('[PUBLIC ASSISTANT] Provider error:', status);
+      return res.status(503).json({
+        ok: false,
+        error: 'ผู้ช่วย AI กำลังไม่พร้อมให้บริการชั่วคราว กรุณาลองใหม่อีกครั้ง'
+      });
+    }
+
+    const payload = await response.json();
+    const answer = payload?.choices?.[0]?.message?.content;
+    if (typeof answer !== 'string' || !answer.trim()) {
+      return res.status(503).json({
+        ok: false,
+        error: 'ยังไม่ได้รับคำตอบจากผู้ช่วย AI กรุณาลองใหม่'
+      });
+    }
+
+    return res.json({
+      ok: true,
+      mode: 'ai',
+      answer: answer.trim().slice(0, 2200)
+    });
+  } catch (error) {
+    console.error('[PUBLIC ASSISTANT] Request failed:', error.name || error.message);
+    return res.status(503).json({
+      ok: false,
+      error: 'เชื่อมต่อผู้ช่วย AI ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'
+    });
+  }
+});
 
 // ==========================================
 // 19. ERROR HANDLER

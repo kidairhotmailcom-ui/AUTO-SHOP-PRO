@@ -13,7 +13,7 @@ const crypto = require('crypto');
 
 const { createClient } = require('@supabase/supabase-js');
 const nodemailer = require('nodemailer');
-const { buildPublicAssistantMessages, publicAssistantFallback, normalizeFeminineThaiAnswer } = require('./public-assistant');
+const { classifyPublicAssistantDepartments, buildPublicAssistantMessages, publicAssistantFallback, normalizeFeminineThaiAnswer } = require('./public-assistant');
 
 // ==========================================
 // 1. ENVIRONMENT CONFIGURATION
@@ -1768,7 +1768,7 @@ const publicAssistantLimiter = rateLimit({
 
 app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
   const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
-  const history = Array.isArray(req.body.history) ? req.body.history : [];
+  const history = Array.isArray(req.body.history) ? req.body.history : [];\n  const departments = classifyPublicAssistantDepartments(message);
 
   if (!message || message.length > 500) {
     return res.status(400).json({
@@ -1803,7 +1803,7 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
           model,
           temperature: 0.25,
           max_tokens: 350,
-          messages: buildPublicAssistantMessages(history, message)
+          messages: buildPublicAssistantMessages(history, message, departments)
         }),
         signal: controller.signal
       });

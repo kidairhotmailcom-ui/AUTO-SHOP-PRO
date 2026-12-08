@@ -686,13 +686,15 @@ app.post(
   '/api/admin/shops/:id/activate',
   requireSystemAdmin,
   async (req, res) => {
-    const shopId = clean(req.params.id, 50);
+    const shopRef = clean(req.params.id, 50);
+    const isShopId = /^[0-9a-f-]{36}$/i.test(shopRef);
+    const isShopCode = /^[A-Z0-9_-]{4,24}$/i.test(shopRef);
     const months = Number(req.body.months);
     const amount = Number(req.body.amount);
     const note = clean(req.body.note, 500);
 
     if (
-      !/^[0-9a-f-]{36}$/i.test(shopId) ||
+      (!isShopId && !isShopCode) ||
       req.body.confirm_payment !== true ||
       !Number.isInteger(months) ||
       months < 1 ||
@@ -712,11 +714,13 @@ app.post(
     let shopChanged = false;
 
     try {
-      const { data: shop, error: shopError } = await admin
+      let shopQuery = admin
         .from('shops')
-        .select('id, owner_name, shop_name, shop_code, email, is_active, license_id')
-        .eq('id', shopId)
-        .maybeSingle();
+        .select('id, owner_name, shop_name, shop_code, email, is_active, license_id');
+      shopQuery = isShopId
+        ? shopQuery.eq('id', shopRef)
+        : shopQuery.eq('shop_code', shopRef.toUpperCase());
+      const { data: shop, error: shopError } = await shopQuery.maybeSingle();
 
       if (shopError) throw shopError;
       if (!shop || !shop.license_id || !shop.email) {

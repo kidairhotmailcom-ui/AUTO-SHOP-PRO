@@ -1487,6 +1487,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 #asp-chat-form{display:flex;flex-direction:row;align-items:stretch;gap:8px;padding:11px;border-top:1px solid #e4ebed;box-sizing:border-box;width:100%}
 #asp-chat-input{display:block;box-sizing:border-box;width:auto!important;min-width:0;max-width:none;flex:1 1 0;margin:0!important;border:1px solid #cbdadd;border-radius:12px;padding:11px;font:inherit;font-size:16px;line-height:1.4;pointer-events:auto;position:relative;z-index:1}
 #asp-chat-send{display:block;box-sizing:border-box;width:auto!important;min-width:56px;flex:0 0 auto;margin:0!important;border:0;border-radius:12px;background:#176071;color:#fff;padding:0 15px;font-weight:700;cursor:pointer;pointer-events:auto;position:relative;z-index:1}
+#asp-chat-mic{display:block;box-sizing:border-box;width:46px;min-width:46px;flex:0 0 46px;margin:0!important;border:1px solid #176071;border-radius:12px;background:#fff;color:#176071;font-size:20px;cursor:pointer}
+#asp-chat-mic[aria-pressed="true"]{background:#b42318;color:#fff;border-color:#b42318}
+.asp-voice-play{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border:1px solid #b8cbd0;border-radius:999px;background:#fff;color:#176071;font-size:12px;cursor:pointer}
 #asp-chat-note{font-size:11px;color:#71838a;padding:0 12px 9px}
 </style>
 <section id="asp-trust" aria-labelledby="asp-trust-title">
@@ -1519,10 +1522,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     <button type="button" data-ask="ลูกค้าสั่งซื้อและติดตามออเดอร์ได้ไหม?">ลูกค้าสั่งซื้ออย่างไร?</button>
   </div>
   <form id="asp-chat-form">
-    <input id="asp-chat-input" type="text" inputmode="text" maxlength="500" autocomplete="off" autocapitalize="sentences" placeholder="พิมพ์คำถามของคุณ..." aria-label="พิมพ์คำถาม"/>
+    <input id="asp-chat-input" type="text" inputmode="text" maxlength="500" autocomplete="off" autocapitalize="sentences" placeholder="พิมพ์คำถาม หรือกดไมค์เพื่อพูด..." aria-label="พิมพ์คำถาม"/>
+    <button id="asp-chat-mic" type="button" aria-label="พูดคำถาม" aria-pressed="false" title="พูดคำถาม">🎙️</button>
     <button id="asp-chat-send" type="submit">ส่ง</button>
   </form>
-  <div id="asp-chat-note">อย่าส่งรหัสผ่าน OTP หรือข้อมูลการชำระเงินในแชตนี้</div>
+  <div id="asp-chat-note">กดไมค์เพื่อพูดถาม หรือพิมพ์ข้อความได้ · อย่าส่งรหัสผ่าน OTP หรือข้อมูลการชำระเงิน</div>
 </aside>
 <script>
 (() => {
@@ -1533,14 +1537,60 @@ document.addEventListener('DOMContentLoaded', async () => {
   const form = document.getElementById('asp-chat-form');
   const input = document.getElementById('asp-chat-input');
   const send = document.getElementById('asp-chat-send');
+  const mic = document.getElementById('asp-chat-mic');
   const status = document.getElementById('asp-chat-status');
   if (!launch || !panel || !form) return;
   const history = [];
-  function openChat(){panel.classList.add('open');launch.setAttribute('aria-expanded','true');input.focus();}
-  function closeChat(){panel.classList.remove('open');launch.setAttribute('aria-expanded','false');}
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+  function openChat(){panel.classList.add('open');launch.setAttribute('aria-expanded','true');}
+  function closeChat(){stopListening();panel.classList.remove('open');launch.setAttribute('aria-expanded','false');}
   function addMessage(text, role){const el=document.createElement('div');el.className='asp-msg '+role;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el;}
+  function speak(text){
+    if(!('speechSynthesis' in window)){status.textContent='เบราว์เซอร์นี้ยังไม่รองรับเสียงอ่าน';return;}
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(String(text||''));
+    utterance.lang='th-TH';utterance.rate=0.95;utterance.pitch=1;
+    utterance.onstart=()=>{status.textContent='กำลังอ่านคำตอบเป็นเสียง';};
+    utterance.onend=()=>{status.textContent='AI ออนไลน์ · ถามต่อได้เลย';};
+    utterance.onerror=()=>{status.textContent='เล่นเสียงไม่ได้ในขณะนี้';};
+    window.speechSynthesis.speak(utterance);
+  }
+  function addSpeakControl(message,text){
+    const button=document.createElement('button');
+    button.type='button';button.className='asp-voice-play';button.textContent='🔊 ฟังคำตอบ';
+    button.setAttribute('aria-label','ฟังคำตอบเป็นภาษาไทย');
+    button.addEventListener('click',()=>speak(text));
+    message.appendChild(document.createElement('br'));message.appendChild(button);
+  }
+  function stopListening(){
+    if(recognition&&listening){try{recognition.stop();}catch(e){}}
+    listening=false;
+    if(mic){mic.setAttribute('aria-pressed','false');mic.textContent='🎙️';mic.title='พูดคำถาม';}
+  }
+  function startListening(){
+    if(!SpeechRecognition){status.textContent='เบราว์เซอร์นี้ยังไม่รองรับการรับเสียง กรุณาพิมพ์คำถามแทน';return;}
+    if(!recognition){
+      recognition=new SpeechRecognition();
+      recognition.lang='th-TH';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
+      recognition.onstart=()=>{listening=true;mic.setAttribute('aria-pressed','true');mic.textContent='⏹️';mic.title='หยุดรับเสียง';status.textContent='กำลังฟัง พูดคำถามได้เลย';};
+      recognition.onresult=event=>{
+        const transcript=event.results&&event.results[0]&&event.results[0][0]?event.results[0][0].transcript:'';
+        if(transcript.trim()){input.value=transcript.trim();stopListening();ask(transcript);}
+      };
+      recognition.onerror=event=>{
+        stopListening();
+        status.textContent=event.error==='not-allowed'?'ไม่ได้รับอนุญาตใช้ไมโครโฟน กรุณาอนุญาตในเบราว์เซอร์':event.error==='no-speech'?'ไม่ได้ยินเสียงพูด กรุณาลองอีกครั้ง':'รับเสียงไม่สำเร็จ กรุณาลองใหม่หรือพิมพ์แทน';
+      };
+      recognition.onend=()=>{stopListening();};
+    }
+    try{recognition.start();}catch(error){status.textContent='ไมโครโฟนกำลังทำงานอยู่ กรุณารอสักครู่';}
+  }
   async function ask(question){
     const q=String(question||'').trim();if(!q||q.length>500)return;
+    stopListening();
+    if('speechSynthesis' in window)window.speechSynthesis.cancel();
     openChat();addMessage(q,'user');history.push({role:'user',content:q});
     input.value='';send.disabled=true;status.textContent='กำลังค้นหาคำตอบ...';
     const pending=addMessage('กำลังพิมพ์…','bot');
@@ -1552,15 +1602,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data=await response.json();
       if(!response.ok||!data.ok)throw new Error(data.error||'ไม่สามารถตอบคำถามได้');
       pending.textContent=data.answer;
+      addSpeakControl(pending,data.answer);
       history.push({role:'assistant',content:data.answer});
       status.textContent=data.mode==='ai'?'AI ออนไลน์ · ตอบจากข้อมูล AUTO SHOP PRO':'ผู้ช่วยข้อมูลพื้นฐาน · AI ยังไม่เชื่อมต่อ';
     }catch(error){
       pending.textContent=error.message||'เชื่อมต่อไม่ได้ กรุณาลองใหม่ หรือติดต่อทีมงาน 092-715-6032';
       status.textContent='ขณะนี้ตอบคำถามไม่ได้';
-    }finally{send.disabled=false;input.focus();}
+    }finally{send.disabled=false;}
   }
   launch.addEventListener('click',()=>panel.classList.contains('open')?closeChat():openChat());
   close.addEventListener('click',closeChat);
+  mic.addEventListener('click',()=>listening?stopListening():startListening());
   form.addEventListener('submit',event=>{event.preventDefault();ask(input.value);});
   document.querySelectorAll('#asp-chat-quick [data-ask]').forEach(button=>button.addEventListener('click',()=>ask(button.dataset.ask)));
 })();

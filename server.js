@@ -1768,7 +1768,8 @@ const publicAssistantLimiter = rateLimit({
 
 app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
   const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
-  const history = Array.isArray(req.body.history) ? req.body.history : [];\n  const departments = classifyPublicAssistantDepartments(message);
+  const history = Array.isArray(req.body.history) ? req.body.history : [];
+  const departments = classifyPublicAssistantDepartments(message);
 
   if (!message || message.length > 500) {
     return res.status(400).json({
@@ -1784,7 +1785,8 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
     return res.json({
       ok: true,
       mode: 'guide',
-      answer: publicAssistantFallback(message)
+      answer: publicAssistantFallback(message, departments),
+      departments
     });
   }
 

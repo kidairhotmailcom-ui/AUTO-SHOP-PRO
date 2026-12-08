@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  buildPublicAssistantMessages,
+  classifyPublicAssistantDepartments,\n  buildPublicAssistantMessages,
   publicAssistantFallback,
   normalizeFeminineThaiAnswer
 } = require('../public-assistant');
@@ -58,4 +58,28 @@ test('all public assistant fallback answers use feminine endings', () => {
     const answer = publicAssistantFallback(question);
     assert.doesNotMatch(answer, /ครับ|ผม/);
   }
+});
+
+test('customer messages route to finance, technical, or public relations specialists', () => {
+  assert.deepEqual(classifyPublicAssistantDepartments('ราคาเท่าไร ชำระเงินอย่างไร'), ['finance']);
+  assert.deepEqual(classifyPublicAssistantDepartments('เข้าเว็บไซต์ไม่ได้ มี error'), ['technical']);
+  assert.deepEqual(classifyPublicAssistantDepartments('สนใจสมัครทดลองใช้'), ['public_relations']);
+});
+
+test('mixed customer questions can route to multiple relevant departments', () => {
+  const departments = classifyPublicAssistantDepartments('สมัครทดลองฟรี แล้วชำระเงินต่ออายุอย่างไร');
+  assert.ok(departments.includes('finance'));
+  assert.ok(departments.includes('public_relations'));
+});
+
+test('finance specialist cannot claim payment receipt without verified transaction data', () => {
+  const messages = buildPublicAssistantMessages([], 'โอนเงินแล้วหรือยัง', ['finance']);
+  assert.match(messages[0].content, /ห้ามยืนยันยอดรับเงินจริง/);
+  assert.match(messages[0].content, /ห้ามขอรหัสผ่าน OTP/);
+});
+
+test('technical specialist must not claim direct system access or request secrets', () => {
+  const messages = buildPublicAssistantMessages([], 'เว็บไซต์เข้าไม่ได้', ['technical']);
+  assert.match(messages[0].content, /ห้ามอ้างว่าได้ตรวจระบบจริง/);
+  assert.match(messages[0].content, /ห้ามขอรหัสผ่าน/);
 });

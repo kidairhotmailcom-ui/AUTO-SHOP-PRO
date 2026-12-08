@@ -1551,8 +1551,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(!('speechSynthesis' in window)){status.textContent='เบราว์เซอร์นี้ยังไม่รองรับเสียงอ่าน';return;}
     window.speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance(String(text||''));
-    utterance.lang='th-TH';utterance.rate=0.95;utterance.pitch=1;
-    utterance.onstart=()=>{status.textContent='กำลังอ่านคำตอบเป็นเสียง';};
+    const voices=window.speechSynthesis.getVoices();
+    const thaiVoices=voices.filter(v=>/^th(-|_)?TH$/i.test(v.lang)||/^th/i.test(v.lang));
+    // Prefer a Thai voice whose name identifies it as feminine; otherwise use
+    // the device's first Thai voice and a slightly brighter, youthful pitch.
+    const feminineVoice=thaiVoices.find(v=>/(female|woman|girl|kanya|kanok|narisa|premwadee|siri.*female)/i.test(v.name));
+    if(feminineVoice)utterance.voice=feminineVoice;
+    else if(thaiVoices.length)utterance.voice=thaiVoices[0];
+    utterance.lang='th-TH';utterance.rate=0.98;utterance.pitch=1.18;
+    utterance.onstart=()=>{status.textContent='กำลังอ่านคำตอบด้วยเสียงผู้หญิง';};
     utterance.onend=()=>{status.textContent='AI ออนไลน์ · ถามต่อได้เลย';};
     utterance.onerror=()=>{status.textContent='เล่นเสียงไม่ได้ในขณะนี้';};
     window.speechSynthesis.speak(utterance);

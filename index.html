@@ -13,118 +13,13 @@
 <title>AUTO SHOP PRO - ระบบร้านค้าและสั่งอาหาร</title>
 <!-- © 2026 AUTO SHOP PRO สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง เผยแพร่ หรือนำซอร์สโค้ดนี้ไปใช้งานโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร / All rights reserved. -->
 <script>
-/* ล็อกโดเมน: ถ้าเปิดหน้านี้จากโดเมนที่ไม่อยู่ในรายการ จะไม่ทำงาน (ถ้าเปลี่ยนโดเมนจริง ต้องเพิ่มชื่อโดเมนในรายการนี้) */
+/* จำกัดโดเมนที่อนุญาต โดยไม่ทำลายหน้าเว็บหรือหยุด JavaScript ด้วย uncaught error */
 (function () {
-  var allowed = ['kidairhotmailcom-ui.github.io', 'localhost', '127.0.0.1', ''];
+  var allowed = ['kidairhotmailcom-ui.github.io', 'localhost', '127.0.0.1'];
   if (allowed.indexOf(location.hostname) !== -1) return;
   document.open();
-  document.write('<body style="font-family:sans-serif;padding:24px"><h2>AUTO SHOP PRO</h2><p>หน้านี้ไม่ได้รับอนุญาตให้ใช้งานจากโดเมนนี้ กรุณาติดต่อผู้ดูแลระบบ โทร 092-715-6032</p>
-<!-- AUTO SHOP PRO customer confidence section + public AI assistant -->
-<style>
-#asp-trust{margin:36px auto 28px;max-width:1120px;padding:28px 18px;border-radius:22px;background:linear-gradient(135deg,#102b3b,#174d57);color:#fff}
-#asp-trust h2{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:0 0 10px}
-#asp-trust p{line-height:1.75}
-#asp-trust .asp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0}
-#asp-trust .asp-benefit{background:#ffffff12;border:1px solid #ffffff2a;border-radius:14px;padding:15px}
-#asp-trust .asp-benefit b{display:block;margin-bottom:6px;color:#f6d27b}
-#asp-trust .asp-trial{display:inline-flex;align-items:center;justify-content:center;background:#f5c85f;color:#172d37;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
-#asp-chat-launch{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;background:#123d4a;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 28px #0004;cursor:pointer}
-#asp-chat{display:none;position:fixed;right:16px;bottom:78px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 110px));z-index:9999;background:#fff;color:#172b34;border-radius:18px;box-shadow:0 12px 45px #0004;overflow:hidden;border:1px solid #dce5e8}
-#asp-chat.open{display:flex;flex-direction:column}
-#asp-chat-head{background:#123d4a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-#asp-chat-head small{display:block;color:#d3e6e9;margin-top:3px}
-#asp-chat-close{background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}
-#asp-chat-log{padding:14px;overflow:auto;flex:1;background:#f5f8f9}
-.asp-msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:0 0 10px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-.asp-msg.bot{background:#fff;border:1px solid #e0e8eb;margin-right:auto}
-.asp-msg.user{background:#dff3ed;margin-left:auto}
-#asp-chat-quick{display:flex;gap:7px;padding:9px 12px;overflow-x:auto;border-top:1px solid #edf1f2}
-#asp-chat-quick button{white-space:nowrap;border:1px solid #cbdadd;background:#fff;border-radius:999px;padding:7px 10px;font-size:12px;cursor:pointer}
-#asp-chat-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e4ebed}
-#asp-chat-input{min-width:0;flex:1;border:1px solid #cbdadd;border-radius:12px;padding:11px;font:inherit}
-#asp-chat-send{border:0;border-radius:12px;background:#176071;color:#fff;padding:0 15px;font-weight:700;cursor:pointer}
-#asp-chat-note{font-size:11px;color:#71838a;padding:0 12px 9px}
-</style>
-<section id="asp-trust" aria-labelledby="asp-trust-title">
-  <div style="max-width:850px">
-    <p style="color:#f6d27b;font-weight:800;letter-spacing:.04em;margin:0 0 8px">AUTO SHOP PRO · ระบบร้านค้าออนไลน์</p>
-    <h2 id="asp-trust-title">ให้ร้านของคุณจัดการออเดอร์ได้ง่ายขึ้น<br>ให้ลูกค้าสั่งซื้อได้สะดวกผ่านมือถือ</h2>
-    <p style="color:#e3eff1;margin:12px 0">มีเว็บไซต์หน้าร้าน แสดงสินค้าและเมนู รับคำสั่งซื้อ จัดการออเดอร์ รองรับการจัดส่ง และติดตามสถานะคำสั่งซื้อ พร้อมผู้ช่วย AI สำหรับตอบคำถามก่อนสมัคร</p>
-  </div>
-  <div class="asp-grid">
-    <div class="asp-benefit"><b>🛍️ หน้าร้านออนไลน์</b><span>แสดงสินค้าและรายละเอียด ให้ลูกค้าเลือกดูผ่านมือถือ</span></div>
-    <div class="asp-benefit"><b>🧾 จัดการออเดอร์</b><span>รับคำสั่งซื้อและจัดการสถานะจากระบบร้าน</span></div>
-    <div class="asp-benefit"><b>🛵 รองรับการจัดส่ง</b><span>มีขั้นตอนจัดการข้อมูลและสถานะการจัดส่ง</span></div>
-    <div class="asp-benefit"><b>💬 AI ช่วยตอบคำถาม</b><span>ถามเรื่องฟังก์ชัน ขั้นตอนสมัคร และข้อเสนอทดลองฟรีได้</span></div>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-    <button class="asp-trial" type="button" onclick="if(typeof showPage==='function'){showPage('page-register')}else{location.href='/#page-register'}">สมัครร้านเพื่อทดลองฟรี</button>
-    <span style="color:#e3eff1;font-size:13px">เปิดรับร้านใหม่ 10 ร้าน · ไม่มีค่าบริการระหว่างทดลองจนกว่าจะตกลงเริ่มชำระ</span>
-  </div>
-</section>
-<button id="asp-chat-launch" type="button" aria-expanded="false" aria-controls="asp-chat">💬 คุยกับ AI</button>
-<aside id="asp-chat" role="dialog" aria-label="AI ผู้ช่วย AUTO SHOP PRO">
-  <div id="asp-chat-head">
-    <div><strong>AI ผู้ช่วย AUTO SHOP PRO</strong><small id="asp-chat-status">พร้อมตอบคำถามเกี่ยวกับระบบ</small></div>
-    <button id="asp-chat-close" type="button" aria-label="ปิดแชต">×</button>
-  </div>
-  <div id="asp-chat-log" aria-live="polite"><div class="asp-msg bot">สวัสดีครับ 👋 ผมช่วยแนะนำ AUTO SHOP PRO ได้ ถามได้เลยว่าระบบช่วยร้านอย่างไร หรือทดลองใช้งานฟรีได้อย่างไร</div></div>
-  <div id="asp-chat-quick">
-    <button type="button" data-ask="ระบบช่วยร้านค้าอะไรได้บ้าง?">ระบบทำอะไรได้บ้าง?</button>
-    <button type="button" data-ask="ทดลองใช้ฟรีอย่างไร?">ทดลองใช้ฟรีอย่างไร?</button>
-    <button type="button" data-ask="ลูกค้าสั่งซื้อและติดตามออเดอร์ได้ไหม?">ลูกค้าสั่งซื้ออย่างไร?</button>
-  </div>
-  <form id="asp-chat-form">
-    <input id="asp-chat-input" maxlength="500" autocomplete="off" placeholder="พิมพ์คำถามของคุณ..." aria-label="พิมพ์คำถาม"/>
-    <button id="asp-chat-send" type="submit">ส่ง</button>
-  </form>
-  <div id="asp-chat-note">อย่าส่งรหัสผ่าน OTP หรือข้อมูลการชำระเงินในแชตนี้</div>
-</aside>
-<script>
-(() => {
-  const launch = document.getElementById('asp-chat-launch');
-  const panel = document.getElementById('asp-chat');
-  const close = document.getElementById('asp-chat-close');
-  const log = document.getElementById('asp-chat-log');
-  const form = document.getElementById('asp-chat-form');
-  const input = document.getElementById('asp-chat-input');
-  const send = document.getElementById('asp-chat-send');
-  const status = document.getElementById('asp-chat-status');
-  if (!launch || !panel || !form) return;
-  const history = [];
-  function openChat(){panel.classList.add('open');launch.setAttribute('aria-expanded','true');input.focus();}
-  function closeChat(){panel.classList.remove('open');launch.setAttribute('aria-expanded','false');}
-  function addMessage(text, role){const el=document.createElement('div');el.className='asp-msg '+role;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el;}
-  async function ask(question){
-    const q=String(question||'').trim();if(!q||q.length>500)return;
-    openChat();addMessage(q,'user');history.push({role:'user',content:q});
-    input.value='';send.disabled=true;status.textContent='กำลังค้นหาคำตอบ...';
-    const pending=addMessage('กำลังพิมพ์…','bot');
-    try{
-      const response=await fetch('https://auto-shop-pro.onrender.com/api/public/assistant',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:q,history:history.slice(-6,-1)})
-      });
-      const data=await response.json();
-      if(!response.ok||!data.ok)throw new Error(data.error||'ไม่สามารถตอบคำถามได้');
-      pending.textContent=data.answer;
-      history.push({role:'assistant',content:data.answer});
-      status.textContent=data.mode==='ai'?'AI ออนไลน์ · ตอบจากข้อมูล AUTO SHOP PRO':'ผู้ช่วยข้อมูลพื้นฐาน · AI ยังไม่เชื่อมต่อ';
-    }catch(error){
-      pending.textContent=error.message||'เชื่อมต่อไม่ได้ กรุณาลองใหม่ หรือติดต่อทีมงาน 092-715-6032';
-      status.textContent='ขณะนี้ตอบคำถามไม่ได้';
-    }finally{send.disabled=false;input.focus();}
-  }
-  launch.addEventListener('click',()=>panel.classList.contains('open')?closeChat():openChat());
-  close.addEventListener('click',closeChat);
-  form.addEventListener('submit',event=>{event.preventDefault();ask(input.value);});
-  document.querySelectorAll('#asp-chat-quick [data-ask]').forEach(button=>button.addEventListener('click',()=>ask(button.dataset.ask)));
-})();
-</script>
-
-</body>');
+  document.write('<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AUTO SHOP PRO</title></head><body style="font-family:sans-serif;padding:24px"><h2>AUTO SHOP PRO</h2><p>หน้านี้ไม่ได้รับอนุญาตให้ใช้งานจากโดเมนนี้ กรุณาเปิดผ่านเว็บไซต์ AUTO SHOP PRO ที่กำหนด</p></body></html>');
   document.close();
-  throw new Error('unauthorized host');
 })();
 </script>
 
@@ -1567,5 +1462,110 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 })();
 </script>
+
+<!-- AUTO SHOP PRO customer confidence section + public AI assistant -->
+<style>
+#asp-trust{margin:36px auto 28px;max-width:1120px;padding:28px 18px;border-radius:22px;background:linear-gradient(135deg,#102b3b,#174d57);color:#fff}
+#asp-trust h2{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:0 0 10px}
+#asp-trust p{line-height:1.75}
+#asp-trust .asp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0}
+#asp-trust .asp-benefit{background:#ffffff12;border:1px solid #ffffff2a;border-radius:14px;padding:15px}
+#asp-trust .asp-benefit b{display:block;margin-bottom:6px;color:#f6d27b}
+#asp-trust .asp-trial{display:inline-flex;align-items:center;justify-content:center;background:#f5c85f;color:#172d37;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
+#asp-chat-launch{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;background:#123d4a;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 28px #0004;cursor:pointer}
+#asp-chat{display:none;position:fixed;right:16px;bottom:78px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 110px));z-index:9999;background:#fff;color:#172b34;border-radius:18px;box-shadow:0 12px 45px #0004;overflow:hidden;border:1px solid #dce5e8}
+#asp-chat.open{display:flex;flex-direction:column}
+#asp-chat-head{background:#123d4a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+#asp-chat-head small{display:block;color:#d3e6e9;margin-top:3px}
+#asp-chat-close{background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer}
+#asp-chat-log{padding:14px;overflow:auto;flex:1;background:#f5f8f9}
+.asp-msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:0 0 10px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.asp-msg.bot{background:#fff;border:1px solid #e0e8eb;margin-right:auto}
+.asp-msg.user{background:#dff3ed;margin-left:auto}
+#asp-chat-quick{display:flex;gap:7px;padding:9px 12px;overflow-x:auto;border-top:1px solid #edf1f2}
+#asp-chat-quick button{white-space:nowrap;border:1px solid #cbdadd;background:#fff;border-radius:999px;padding:7px 10px;font-size:12px;cursor:pointer}
+#asp-chat-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e4ebed}
+#asp-chat-input{min-width:0;flex:1;border:1px solid #cbdadd;border-radius:12px;padding:11px;font:inherit}
+#asp-chat-send{border:0;border-radius:12px;background:#176071;color:#fff;padding:0 15px;font-weight:700;cursor:pointer}
+#asp-chat-note{font-size:11px;color:#71838a;padding:0 12px 9px}
+</style>
+<section id="asp-trust" aria-labelledby="asp-trust-title">
+  <div style="max-width:850px">
+    <p style="color:#f6d27b;font-weight:800;letter-spacing:.04em;margin:0 0 8px">AUTO SHOP PRO · ระบบร้านค้าออนไลน์</p>
+    <h2 id="asp-trust-title">ให้ร้านของคุณจัดการออเดอร์ได้ง่ายขึ้น<br>ให้ลูกค้าสั่งซื้อได้สะดวกผ่านมือถือ</h2>
+    <p style="color:#e3eff1;margin:12px 0">มีเว็บไซต์หน้าร้าน แสดงสินค้าและเมนู รับคำสั่งซื้อ จัดการออเดอร์ รองรับการจัดส่ง และติดตามสถานะคำสั่งซื้อ พร้อมผู้ช่วย AI สำหรับตอบคำถามก่อนสมัคร</p>
+  </div>
+  <div class="asp-grid">
+    <div class="asp-benefit"><b>🛍️ หน้าร้านออนไลน์</b><span>แสดงสินค้าและรายละเอียด ให้ลูกค้าเลือกดูผ่านมือถือ</span></div>
+    <div class="asp-benefit"><b>🧾 จัดการออเดอร์</b><span>รับคำสั่งซื้อและจัดการสถานะจากระบบร้าน</span></div>
+    <div class="asp-benefit"><b>🛵 รองรับการจัดส่ง</b><span>มีขั้นตอนจัดการข้อมูลและสถานะการจัดส่ง</span></div>
+    <div class="asp-benefit"><b>💬 AI ช่วยตอบคำถาม</b><span>ถามเรื่องฟังก์ชัน ขั้นตอนสมัคร และข้อเสนอทดลองฟรีได้</span></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <button class="asp-trial" type="button" onclick="if(typeof showPage==='function'){showPage('page-register')}else{location.href='/#page-register'}">สมัครร้านเพื่อทดลองฟรี</button>
+    <span style="color:#e3eff1;font-size:13px">เปิดรับร้านใหม่ 10 ร้าน · ไม่มีค่าบริการระหว่างทดลองจนกว่าจะตกลงเริ่มชำระ</span>
+  </div>
+</section>
+<button id="asp-chat-launch" type="button" aria-expanded="false" aria-controls="asp-chat">💬 คุยกับ AI</button>
+<aside id="asp-chat" role="dialog" aria-label="AI ผู้ช่วย AUTO SHOP PRO">
+  <div id="asp-chat-head">
+    <div><strong>AI ผู้ช่วย AUTO SHOP PRO</strong><small id="asp-chat-status">พร้อมตอบคำถามเกี่ยวกับระบบ</small></div>
+    <button id="asp-chat-close" type="button" aria-label="ปิดแชต">×</button>
+  </div>
+  <div id="asp-chat-log" aria-live="polite"><div class="asp-msg bot">สวัสดีครับ 👋 ผมช่วยแนะนำ AUTO SHOP PRO ได้ ถามได้เลยว่าระบบช่วยร้านอย่างไร หรือทดลองใช้งานฟรีได้อย่างไร</div></div>
+  <div id="asp-chat-quick">
+    <button type="button" data-ask="ระบบช่วยร้านค้าอะไรได้บ้าง?">ระบบทำอะไรได้บ้าง?</button>
+    <button type="button" data-ask="ทดลองใช้ฟรีอย่างไร?">ทดลองใช้ฟรีอย่างไร?</button>
+    <button type="button" data-ask="ลูกค้าสั่งซื้อและติดตามออเดอร์ได้ไหม?">ลูกค้าสั่งซื้ออย่างไร?</button>
+  </div>
+  <form id="asp-chat-form">
+    <input id="asp-chat-input" maxlength="500" autocomplete="off" placeholder="พิมพ์คำถามของคุณ..." aria-label="พิมพ์คำถาม"/>
+    <button id="asp-chat-send" type="submit">ส่ง</button>
+  </form>
+  <div id="asp-chat-note">อย่าส่งรหัสผ่าน OTP หรือข้อมูลการชำระเงินในแชตนี้</div>
+</aside>
+<script>
+(() => {
+  const launch = document.getElementById('asp-chat-launch');
+  const panel = document.getElementById('asp-chat');
+  const close = document.getElementById('asp-chat-close');
+  const log = document.getElementById('asp-chat-log');
+  const form = document.getElementById('asp-chat-form');
+  const input = document.getElementById('asp-chat-input');
+  const send = document.getElementById('asp-chat-send');
+  const status = document.getElementById('asp-chat-status');
+  if (!launch || !panel || !form) return;
+  const history = [];
+  function openChat(){panel.classList.add('open');launch.setAttribute('aria-expanded','true');input.focus();}
+  function closeChat(){panel.classList.remove('open');launch.setAttribute('aria-expanded','false');}
+  function addMessage(text, role){const el=document.createElement('div');el.className='asp-msg '+role;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el;}
+  async function ask(question){
+    const q=String(question||'').trim();if(!q||q.length>500)return;
+    openChat();addMessage(q,'user');history.push({role:'user',content:q});
+    input.value='';send.disabled=true;status.textContent='กำลังค้นหาคำตอบ...';
+    const pending=addMessage('กำลังพิมพ์…','bot');
+    try{
+      const response=await fetch('https://auto-shop-pro.onrender.com/api/public/assistant',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:q,history:history.slice(-6,-1)})
+      });
+      const data=await response.json();
+      if(!response.ok||!data.ok)throw new Error(data.error||'ไม่สามารถตอบคำถามได้');
+      pending.textContent=data.answer;
+      history.push({role:'assistant',content:data.answer});
+      status.textContent=data.mode==='ai'?'AI ออนไลน์ · ตอบจากข้อมูล AUTO SHOP PRO':'ผู้ช่วยข้อมูลพื้นฐาน · AI ยังไม่เชื่อมต่อ';
+    }catch(error){
+      pending.textContent=error.message||'เชื่อมต่อไม่ได้ กรุณาลองใหม่ หรือติดต่อทีมงาน 092-715-6032';
+      status.textContent='ขณะนี้ตอบคำถามไม่ได้';
+    }finally{send.disabled=false;input.focus();}
+  }
+  launch.addEventListener('click',()=>panel.classList.contains('open')?closeChat():openChat());
+  close.addEventListener('click',closeChat);
+  form.addEventListener('submit',event=>{event.preventDefault();ask(input.value);});
+  document.querySelectorAll('#asp-chat-quick [data-ask]').forEach(button=>button.addEventListener('click',()=>ask(button.dataset.ask)));
+})();
+</script>
+
+
 </body>
 </html>

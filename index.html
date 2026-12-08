@@ -636,7 +636,7 @@ async function enterOwner() {
   }
   const { data: lic, error: licenseError } = await db.from('licenses').select('*')
     .eq('id', shop.license_id).maybeSingle();
-  const licenseExpired = !lic || !lic.expires_at || new Date(lic.expires_at).getTime() <= Date.now();
+  const licenseExpired = Boolean(lic && lic.expires_at && new Date(lic.expires_at).getTime() <= Date.now());
   if (licenseError || !lic || lic.status !== 'active' || licenseExpired) {
     await db.auth.signOut(); SHOP = null; LIC = null;
     alert('⛔ License หมดอายุหรือถูกระงับ กรุณาติดต่อทีมงานเพื่อต่อบริการ');

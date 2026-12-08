@@ -726,6 +726,7 @@ app.post(
       if (!shop || !shop.license_id || !shop.email) {
         return res.status(404).json({ error: 'ไม่พบร้านหรือข้อมูล License ไม่ครบ' });
       }
+      const shopId = shop.id;
       if (shop.is_active) {
         return res.status(409).json({
           error: 'ร้านนี้เปิดใช้งานแล้ว หากเป็นการต่อบริการให้ใช้รายการต่อบริการ'

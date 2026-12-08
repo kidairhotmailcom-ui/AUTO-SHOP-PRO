@@ -679,7 +679,186 @@ app.post('/api/register', authLimiter, async (req, res) => {
 });
 
 // ==========================================
-// 11. PUBLIC SIGNUP STATS
+// 11. ADMIN - ACTIVATE SHOP AFTER VERIFIED PAYMENT
+// ==========================================
+
+app.post(
+  '/api/admin/shops/:id/activate',
+  requireSystemAdmin,
+  async (req, res) => {
+    const shopId = clean(req.params.id, 50);
+    const months = Number(req.body.months);
+    const amount = Number(req.body.amount);
+    const note = clean(req.body.note, 500);
+
+    if (
+      !/^[0-9a-f-]{36}$/i.test(shopId) ||
+      req.body.confirm_payment !== true ||
+      !Number.isInteger(months) ||
+      months < 1 ||
+      months > 120 ||
+      !Number.isFinite(amount) ||
+      amount <= 0
+    ) {
+      return res.status(400).json({
+        error: 'ต้องยืนยันการรับเงินจริง พร้อมระบุจำนวนเดือนและยอดชำระที่ถูกต้อง'
+      });
+    }
+
+    let paymentId = null;
+    let previousLicense = null;
+    let previousShopActive = null;
+    let licenseChanged = false;
+    let shopChanged = false;
+
+    try {
+      const { data: shop, error: shopError } = await admin
+        .from('shops')
+        .select('id, owner_name, shop_name, shop_code, email, is_active, license_id')
+        .eq('id', shopId)
+        .maybeSingle();
+
+      if (shopError) throw shopError;
+      if (!shop || !shop.license_id || !shop.email) {
+        return res.status(404).json({ error: 'ไม่พบร้านหรือข้อมูล License ไม่ครบ' });
+      }
+      if (shop.is_active) {
+        return res.status(409).json({
+          error: 'ร้านนี้เปิดใช้งานแล้ว หากเป็นการต่อบริการให้ใช้รายการต่อบริการ'
+        });
+      }
+
+      const { data: license, error: licenseError } = await admin
+        .from('licenses')
+        .select('id, license_key, status, plan, starts_at, expires_at')
+        .eq('id', shop.license_id)
+        .maybeSingle();
+
+      if (licenseError) throw licenseError;
+      if (!license || !license.license_key || license.status === 'revoked') {
+        return res.status(409).json({ error: 'License ไม่พร้อมเปิดใช้งานหรือถูกยกเลิก' });
+      }
+
+      previousLicense = license;
+      previousShopActive = shop.is_active;
+
+      const latestResult = await admin
+        .from('shop_service_payments')
+        .select('service_until')
+        .eq('shop_id', shopId)
+        .order('service_until', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latestResult.error) throw latestResult.error;
+
+      const today = dateString(new Date());
+      const serviceFrom = latestResult.data && latestResult.data.service_until > today
+        ? latestResult.data.service_until
+        : today;
+      const serviceUntil = addMonths(serviceFrom, months);
+      const now = new Date().toISOString();
+
+      const { data: payment, error: paymentError } = await admin
+        .from('shop_service_payments')
+        .insert({
+          shop_id: shopId,
+          months,
+          amount,
+          service_from: serviceFrom,
+          service_until: serviceUntil,
+          paid_at: now,
+          note: note || 'Manual payment verified by system administrator'
+        })
+        .select('id')
+        .single();
+
+      if (paymentError) throw paymentError;
+      paymentId = payment.id;
+
+      const { error: licenseUpdateError } = await admin
+        .from('licenses')
+        .update({
+          status: 'active',
+          starts_at: now,
+          expires_at: serviceUntil
+        })
+        .eq('id', license.id);
+
+      if (licenseUpdateError) throw licenseUpdateError;
+      licenseChanged = true;
+
+      const { error: shopUpdateError } = await admin
+        .from('shops')
+        .update({ is_active: true })
+        .eq('id', shopId);
+
+      if (shopUpdateError) throw shopUpdateError;
+      shopChanged = true;
+
+      await sendLicenseEmail({
+        to: shop.email,
+        ownerName: shop.owner_name || shop.shop_name,
+        shopName: shop.shop_name,
+        shopCode: shop.shop_code,
+        licenseKey: license.license_key
+      });
+
+      return res.json({
+        ok: true,
+        message: 'ยืนยันการชำระเงิน เปิดใช้งานร้าน และส่ง License ทาง Gmail แล้ว',
+        shop: {
+          shop_code: shop.shop_code,
+          shop_name: shop.shop_name,
+          email: shop.email
+        },
+        service: {
+          months,
+          amount,
+          service_from: serviceFrom,
+          service_until: serviceUntil
+        }
+      });
+    } catch (error) {
+      console.error('Activate shop error:', {
+        message: error.message,
+        code: error.code
+      });
+
+      try {
+        if (shopChanged) {
+          await admin.from('shops')
+            .update({ is_active: previousShopActive })
+            .eq('id', shopId);
+        }
+        if (licenseChanged && previousLicense) {
+          await admin.from('licenses')
+            .update({
+              status: previousLicense.status,
+              plan: previousLicense.plan,
+              starts_at: previousLicense.starts_at,
+              expires_at: previousLicense.expires_at
+            })
+            .eq('id', previousLicense.id);
+        }
+        if (paymentId) {
+          await admin.from('shop_service_payments').delete().eq('id', paymentId);
+        }
+      } catch (rollbackError) {
+        console.error('Activate shop rollback error:', rollbackError.message);
+      }
+
+      return res.status(503).json({
+        error: error.code === 'EMAIL_NOT_CONFIGURED' || error.code === 'EMAIL_SEND_FAILED'
+          ? 'เปิดใช้งานไม่สำเร็จเพราะส่งอีเมล License ไม่สำเร็จ ระบบย้อนสถานะกลับแล้ว กรุณาตรวจ Gmail'
+          : 'เปิดใช้งานร้านไม่สำเร็จ ระบบพยายามย้อนรายการแล้ว กรุณาตรวจสอบบันทึกระบบ'
+      });
+    }
+  }
+);
+
+// ==========================================
+// 12. PUBLIC SIGNUP STATS
 // ==========================================
 
 const publicLimiter = rateLimit({

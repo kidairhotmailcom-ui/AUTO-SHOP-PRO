@@ -548,9 +548,9 @@ app.post('/api/register', authLimiter, async (req, res) => {
     });
   }
 
-  if (password.length < 8 || password.length > 128) {
+  if (password.length < 10 || password.length > 128) {
     return res.status(400).json({
-      error: 'รหัสผ่านต้องมีความยาว 8-128 ตัวอักษร'
+      error: 'รหัสผ่านต้องมีความยาว 10-128 ตัวอักษร'
     });
   }
 

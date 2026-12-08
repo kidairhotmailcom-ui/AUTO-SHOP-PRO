@@ -781,7 +781,7 @@ app.post(
         .update({
           status: 'active',
           starts_at: now,
-          expires_at: serviceUntil
+          expires_at: new Date(`${serviceUntil}T23:59:59.999Z`).toISOString()
         })
         .eq('id', license.id);
 
@@ -1343,6 +1343,7 @@ app.post(
         await admin.from('licenses')
           .update({
             status: 'active',
+            plan: 'lifetime',
             starts_at: new Date().toISOString(),
             expires_at: null
           })
@@ -1416,13 +1417,13 @@ app.post('/api/owner/login', authLimiter, async (req, res) => {
 
     const { data: license, error: licenseError } =
       await admin.from('licenses')
-        .select('status')
+        .select('status, expires_at')
         .eq('id', shop.license_id)
         .maybeSingle();
 
     if (licenseError) throw licenseError;
 
-    if (!license || license.status !== 'active') {
+    if (!license || license.status !== 'active' || (license.expires_at && new Date(license.expires_at).getTime() <= Date.now())) {
       await recordAttempt(shopCode, 'owner_login', false, req);
 
       return res.status(403).json({

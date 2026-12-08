@@ -1484,9 +1484,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 .asp-msg.user{background:#dff3ed;margin-left:auto}
 #asp-chat-quick{display:flex;gap:7px;padding:9px 12px;overflow-x:auto;border-top:1px solid #edf1f2}
 #asp-chat-quick button{white-space:nowrap;border:1px solid #cbdadd;background:#fff;border-radius:999px;padding:7px 10px;font-size:12px;cursor:pointer}
-#asp-chat-form{display:flex;gap:8px;padding:11px;border-top:1px solid #e4ebed}
-#asp-chat-input{min-width:0;flex:1;border:1px solid #cbdadd;border-radius:12px;padding:11px;font:inherit}
-#asp-chat-send{border:0;border-radius:12px;background:#176071;color:#fff;padding:0 15px;font-weight:700;cursor:pointer}
+#asp-chat-form{display:flex;flex-direction:row;align-items:stretch;gap:8px;padding:11px;border-top:1px solid #e4ebed;box-sizing:border-box;width:100%}
+#asp-chat-input{display:block;box-sizing:border-box;width:auto!important;min-width:0;max-width:none;flex:1 1 0;margin:0!important;border:1px solid #cbdadd;border-radius:12px;padding:11px;font:inherit;font-size:16px;line-height:1.4;pointer-events:auto;position:relative;z-index:1}
+#asp-chat-send{display:block;box-sizing:border-box;width:auto!important;min-width:56px;flex:0 0 auto;margin:0!important;border:0;border-radius:12px;background:#176071;color:#fff;padding:0 15px;font-weight:700;cursor:pointer;pointer-events:auto;position:relative;z-index:1}
 #asp-chat-note{font-size:11px;color:#71838a;padding:0 12px 9px}
 </style>
 <section id="asp-trust" aria-labelledby="asp-trust-title">
@@ -1519,7 +1519,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     <button type="button" data-ask="ลูกค้าสั่งซื้อและติดตามออเดอร์ได้ไหม?">ลูกค้าสั่งซื้ออย่างไร?</button>
   </div>
   <form id="asp-chat-form">
-    <input id="asp-chat-input" maxlength="500" autocomplete="off" placeholder="พิมพ์คำถามของคุณ..." aria-label="พิมพ์คำถาม"/>
+    <input id="asp-chat-input" type="text" inputmode="text" maxlength="500" autocomplete="off" autocapitalize="sentences" placeholder="พิมพ์คำถามของคุณ..." aria-label="พิมพ์คำถาม"/>
     <button id="asp-chat-send" type="submit">ส่ง</button>
   </form>
   <div id="asp-chat-note">อย่าส่งรหัสผ่าน OTP หรือข้อมูลการชำระเงินในแชตนี้</div>

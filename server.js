@@ -1834,7 +1834,8 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
     return res.json({
       ok: true,
       mode: 'ai',
-      answer: normalizeFeminineThaiAnswer(answer).slice(0, 2200)
+      answer: normalizeFeminineThaiAnswer(answer).slice(0, 2200),
+      departments
     });
   } catch (error) {
     console.error('[PUBLIC ASSISTANT] Request failed:', error.name || error.message);

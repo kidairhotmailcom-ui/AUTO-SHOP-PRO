@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  classifyPublicAssistantDepartments,
   buildPublicAssistantMessages,
   publicAssistantFallback,
   normalizeFeminineThaiAnswer
@@ -58,4 +59,44 @@ test('all public assistant fallback answers use feminine endings', () => {
     const answer = publicAssistantFallback(question);
     assert.doesNotMatch(answer, /ครับ|ผม/);
   }
+});
+
+test('customer messages route to finance, technical, or public relations specialists', () => {
+  assert.deepEqual(classifyPublicAssistantDepartments('ราคาเท่าไร ชำระเงินอย่างไร'), ['finance']);
+  assert.deepEqual(classifyPublicAssistantDepartments('เข้าเว็บไซต์ไม่ได้ มี error'), ['technical']);
+  assert.deepEqual(classifyPublicAssistantDepartments('สนใจสมัครทดลองใช้'), ['public_relations']);
+});
+
+test('marketing questions route to the marketing specialist', () => {
+  assert.deepEqual(classifyPublicAssistantDepartments('ช่วยทำการตลาด โปรโมทร้าน เพิ่มยอดขาย และทำให้ลูกค้าประทับใจ'), ['marketing']);
+  const messages = buildPublicAssistantMessages([], 'ช่วยดูแลลูกค้าเก่า', ['marketing']);
+  assert.match(messages[0].content, /ประสบการณ์ลูกค้า/);
+  assert.match(messages[0].content, /ห้ามรับประกันยอดขาย/);
+  assert.match(publicAssistantFallback('ช่วยทำการตลาด', ['marketing']), /ฝ่ายการตลาด/);
+});
+
+test('mixed customer questions can route to multiple relevant departments', () => {
+  const departments = classifyPublicAssistantDepartments('สมัครทดลองฟรี แล้วชำระเงินต่ออายุอย่างไร');
+  assert.ok(departments.includes('finance'));
+  assert.ok(departments.includes('public_relations'));
+});
+
+test('finance specialist cannot claim payment receipt without verified transaction data', () => {
+  const messages = buildPublicAssistantMessages([], 'โอนเงินแล้วหรือยัง', ['finance']);
+  assert.match(messages[0].content, /ห้ามยืนยันยอดรับเงินจริง/);
+  assert.match(messages[0].content, /ห้ามขอรหัสผ่าน OTP/);
+});
+
+test('technical specialist must not claim direct system access or request secrets', () => {
+  const messages = buildPublicAssistantMessages([], 'เว็บไซต์เข้าไม่ได้', ['technical']);
+  assert.match(messages[0].content, /ห้ามอ้างว่าได้ตรวจระบบจริง/);
+  assert.match(messages[0].content, /ห้ามขอรหัสผ่าน/);
+});
+
+
+test('marketing can be selected together with other departments', () => {
+  const departments = classifyPublicAssistantDepartments('ช่วยทำโฆษณาและสมัครทดลองฟรี พร้อมถามราคา');
+  assert.ok(departments.includes('marketing'));
+  assert.ok(departments.includes('public_relations'));
+  assert.ok(departments.includes('finance'));
 });

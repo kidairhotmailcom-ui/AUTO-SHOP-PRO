@@ -13,7 +13,7 @@ const crypto = require('crypto');
 
 const { createClient } = require('@supabase/supabase-js');
 const nodemailer = require('nodemailer');
-const { buildPublicAssistantMessages, publicAssistantFallback, normalizeFeminineThaiAnswer } = require('./public-assistant');
+const { classifyPublicAssistantDepartments, buildPublicAssistantMessages, publicAssistantFallback, normalizeFeminineThaiAnswer } = require('./public-assistant');
 
 // ==========================================
 // 1. ENVIRONMENT CONFIGURATION
@@ -1769,6 +1769,7 @@ const publicAssistantLimiter = rateLimit({
 app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
   const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
   const history = Array.isArray(req.body.history) ? req.body.history : [];
+  const departments = classifyPublicAssistantDepartments(message);
 
   if (!message || message.length > 500) {
     return res.status(400).json({
@@ -1784,7 +1785,8 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
     return res.json({
       ok: true,
       mode: 'guide',
-      answer: publicAssistantFallback(message)
+      answer: publicAssistantFallback(message, departments),
+      departments
     });
   }
 
@@ -1803,7 +1805,7 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
           model,
           temperature: 0.25,
           max_tokens: 350,
-          messages: buildPublicAssistantMessages(history, message)
+          messages: buildPublicAssistantMessages(history, message, departments)
         }),
         signal: controller.signal
       });
@@ -1832,7 +1834,8 @@ app.post('/api/public/assistant', publicAssistantLimiter, async (req, res) => {
     return res.json({
       ok: true,
       mode: 'ai',
-      answer: normalizeFeminineThaiAnswer(answer).slice(0, 2200)
+      answer: normalizeFeminineThaiAnswer(answer).slice(0, 2200),
+      departments
     });
   } catch (error) {
     console.error('[PUBLIC ASSISTANT] Request failed:', error.name || error.message);

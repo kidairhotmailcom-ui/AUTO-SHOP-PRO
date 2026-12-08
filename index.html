@@ -623,18 +623,27 @@ async function ownerLogin() {
 async function enterOwner() {
   const { data } = await db.auth.getSession();
   if (!data || !data.session) return showPage('page-owner-login');
-  const { data: shop, error } = await db.from('shops').select('*').maybeSingle();
+  const { data: shop, error } = await db.from('shops').select('*')
+    .eq('owner_user_id', data.session.user.id).maybeSingle();
   if (error || !shop) { alert('❌ ไม่พบร้านของบัญชีนี้' + (error ? ': ' + error.message : '')); return showPage('page-owner-login'); }
   if (!shop.is_active) {
     await db.auth.signOut(); SHOP = null;
     const waited = (Date.now() - new Date(shop.created_at).getTime()) / 60000;
     alert(waited < 10
-      ? '⏳ ได้รับคำขอสมัครเรียบร้อยแล้ว ทีมงานจะดำเนินการตรวจสอบและเปิดระบบภายในประมาณ 5–10 นาที'
-      : '⏳ กำลังดำเนินการเปิดระบบ หรือร้านถูกระงับการใช้งาน กรุณาติดต่อทีมงาน โทร 092-715-6032');
+      ? '⏳ ได้รับคำขอสมัครเรียบร้อยแล้ว ทีมงานจะตรวจสอบการชำระเงินและเปิดระบบให้'
+      : '⏳ ร้านยังรอการตรวจสอบการชำระเงิน หรือถูกระงับการใช้งาน กรุณาติดต่อทีมงาน โทร 092-715-6032');
+    return showPage('page-owner-login');
+  }
+  const { data: lic, error: licenseError } = await db.from('licenses').select('*')
+    .eq('id', shop.license_id).maybeSingle();
+  const licenseExpired = !lic || !lic.expires_at || new Date(lic.expires_at).getTime() <= Date.now();
+  if (licenseError || !lic || lic.status !== 'active' || licenseExpired) {
+    await db.auth.signOut(); SHOP = null; LIC = null;
+    alert('⛔ License หมดอายุหรือถูกระงับ กรุณาติดต่อทีมงานเพื่อต่อบริการ');
     return showPage('page-owner-login');
   }
   SHOP = shop;
-  const { data: lic } = await db.from('licenses').select('*').maybeSingle(); LIC = lic;
+  LIC = lic;
   $('o-shop').textContent = shop.shop_name; $('o-code').textContent = shop.shop_code;
   $('o-exp').textContent = lic ? new Date(lic.expires_at).toLocaleDateString('th-TH') + (lic.status !== 'active' ? ' (ถูกระงับ)' : '') : '-';
   showPage('page-owner');

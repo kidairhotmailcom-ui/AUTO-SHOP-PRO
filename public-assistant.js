@@ -104,10 +104,8 @@ function buildPublicAssistantMessages(history, message, departments = classifyPu
         'ตอบเฉพาะจากข้อเท็จจริงที่ให้ไว้ด้านล่าง ห้ามแต่งความสามารถหรือรับประกันสิ่งที่ไม่มีหลักฐาน',
         'หากถูกถามเรื่องความพร้อมใช้งานหรือรายละเอียดที่ไม่อยู่ในข้อมูล ให้บอกว่าต้องให้ทีมงานยืนยัน',
         'อย่าขอข้อมูลลับ และอย่าเปิดเผยข้อมูลของร้านอื่น',
-        'ข้อมูลผลิตภัณฑ์:
-' + PRODUCT_FACTS
-      ].join('
-')
+        'ข้อมูลผลิตภัณฑ์:\n' + PRODUCT_FACTS
+      ].join('\n')
     },
     ...safeHistory,
     { role: 'user', content: message.trim().slice(0, 500) }

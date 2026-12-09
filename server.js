@@ -574,6 +574,19 @@ app.post('/api/register', authLimiter, async (req, res) => {
       });
     }
 
+    const { count: trialShopCount, error: trialCountError } = await admin
+      .from('shops')
+      .select('id, licenses!inner(plan)', { count: 'exact', head: true })
+      .eq('is_test', false)
+      .eq('licenses.plan', 'trial');
+
+    if (trialCountError) throw trialCountError;
+    if ((trialShopCount || 0) >= 10) {
+      return res.status(409).json({
+        error: 'สิทธิ์ทดลองใช้งานครบ 10 ร้านแล้ว กรุณาติดต่อทีมงาน'
+      });
+    }
+
     const { data: userData, error: userError } =
       await admin.auth.admin.createUser({
         email,
@@ -675,6 +688,123 @@ app.post('/api/register', authLimiter, async (req, res) => {
 
     return res.status(500).json({
       error: 'สมัครร้านไม่สำเร็จ กรุณาลองใหม่ภายหลัง'
+    });
+  }
+});
+
+// ==========================================
+// 11A. ADMIN - APPROVE A FREE TRIAL SHOP
+// ==========================================
+
+app.post('/api/admin/shops/:id/approve-trial', requireSystemAdmin, async (req, res) => {
+  const shopRef = clean(req.params.id, 50);
+  const isShopId = /^[0-9a-f-]{36}$/i.test(shopRef);
+  const isShopCode = /^[A-Z0-9_-]{4,24}$/i.test(shopRef);
+
+  if (!isShopId && !isShopCode) {
+    return res.status(400).json({ error: 'รหัสร้านไม่ถูกต้อง' });
+  }
+
+  let previousLicense = null;
+  let shopId = null;
+  let shopChanged = false;
+  let licenseChanged = false;
+
+  try {
+    let shopQuery = admin
+      .from('shops')
+      .select('id, owner_name, shop_name, shop_code, email, is_active, license_id, is_test');
+    shopQuery = isShopId
+      ? shopQuery.eq('id', shopRef)
+      : shopQuery.eq('shop_code', shopRef.toUpperCase());
+    const { data: shop, error: shopError } = await shopQuery.maybeSingle();
+
+    if (shopError) throw shopError;
+    if (!shop || !shop.license_id || !shop.email || shop.is_test) {
+      return res.status(404).json({ error: 'ไม่พบร้านทดลองหรือข้อมูลไม่ครบ' });
+    }
+    if (shop.is_active) {
+      return res.status(409).json({ error: 'ร้านนี้เปิดใช้งานแล้ว' });
+    }
+    shopId = shop.id;
+
+    const { data: license, error: licenseError } = await admin
+      .from('licenses')
+      .select('id, license_key, status, plan, starts_at, expires_at')
+      .eq('id', shop.license_id)
+      .maybeSingle();
+
+    if (licenseError) throw licenseError;
+    if (!license || !license.license_key || license.plan !== 'trial' || license.status === 'revoked') {
+      return res.status(409).json({ error: 'ร้านนี้ไม่มีสิทธิ์ทดลองใช้งานฟรี' });
+    }
+
+    const { count: activeTrialCount, error: countError } = await admin
+      .from('shops')
+      .select('id, licenses!inner(plan)', { count: 'exact', head: true })
+      .eq('is_test', false)
+      .eq('is_active', true)
+      .eq('licenses.plan', 'trial');
+
+    if (countError) throw countError;
+    if ((activeTrialCount || 0) >= 10) {
+      return res.status(409).json({ error: 'เปิดใช้งานครบทดลองฟรี 10 ร้านแล้ว' });
+    }
+
+    previousLicense = license;
+    const now = new Date().toISOString();
+
+    const { error: licenseUpdateError } = await admin
+      .from('licenses')
+      .update({ status: 'active', starts_at: now, expires_at: null })
+      .eq('id', license.id);
+    if (licenseUpdateError) throw licenseUpdateError;
+    licenseChanged = true;
+
+    const { error: shopUpdateError } = await admin
+      .from('shops')
+      .update({ is_active: true })
+      .eq('id', shopId);
+    if (shopUpdateError) throw shopUpdateError;
+    shopChanged = true;
+
+    await sendLicenseEmail({
+      to: shop.email,
+      ownerName: shop.owner_name || shop.shop_name,
+      shopName: shop.shop_name,
+      shopCode: shop.shop_code,
+      licenseKey: license.license_key
+    });
+
+    return res.json({
+      ok: true,
+      message: 'อนุมัติร้านทดลองฟรีแล้ว ไม่มีวันหมดอายุระหว่างทดลอง และจะเริ่มชำระเมื่อร้านยืนยัน',
+      shop: { shop_code: shop.shop_code, shop_name: shop.shop_name, email: shop.email },
+      trial: { plan: 'trial', expires_at: null, free_until_customer_confirms: true }
+    });
+  } catch (error) {
+    console.error('Approve trial shop error:', { message: error.message, code: error.code });
+    try {
+      if (shopChanged) {
+        await admin.from('shops').update({ is_active: false }).eq('id', shopId);
+      }
+      if (licenseChanged && previousLicense) {
+        await admin.from('licenses')
+          .update({
+            status: previousLicense.status,
+            plan: previousLicense.plan,
+            starts_at: previousLicense.starts_at,
+            expires_at: previousLicense.expires_at
+          })
+          .eq('id', previousLicense.id);
+      }
+    } catch (rollbackError) {
+      console.error('Approve trial rollback error:', rollbackError.message);
+    }
+    return res.status(503).json({
+      error: error.code === 'EMAIL_NOT_CONFIGURED' || error.code === 'EMAIL_SEND_FAILED'
+        ? 'อนุมัติไม่สำเร็จเพราะส่ง License ทาง Gmail ไม่สำเร็จ กรุณาตรวจสอบการตั้งค่า Gmail'
+        : 'อนุมัติร้านทดลองไม่สำเร็จ กรุณาตรวจสอบบันทึกระบบ'
     });
   }
 });

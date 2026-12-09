@@ -100,3 +100,11 @@ test('marketing can be selected together with other departments', () => {
   assert.ok(departments.includes('public_relations'));
   assert.ok(departments.includes('finance'));
 });
+
+
+test('assistant prompt uses escaped newlines and preserves product facts', () => {
+  const messages = buildPublicAssistantMessages([], 'ระบบมีอะไรบ้าง');
+  assert.match(messages[0].content, /ข้อมูลผลิตภัณฑ์:/);
+  assert.match(messages[0].content, /AUTO SHOP PRO/);
+  assert.doesNotMatch(messages[0].content, /ข้อมูลผลิตภัณฑ์:\\n/);
+});
